@@ -87,12 +87,13 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js"></script>
 <script src="/js/data.js"></script>
 <script src="/js/auth.js"></script>
 <script src="/js/nav.js"></script>
 <script>
-const user = GLC_AUTH.guard(); if (!user) throw '';
-renderPortalNav('lounges');
+let user = null;
 
 const params = new URLSearchParams(window.location.search);
 const id = params.get('id') || 'l1';
@@ -100,10 +101,6 @@ const l = GLC.getLoungeById(id) || GLC.lounges[0];
 document.title = `${l.name} — Gold Label Club`;
 
 let isSaved = false;
-document.getElementById('topbarActions').innerHTML = `
-  <button class="btn btn-ghost btn-sm fav-btn" id="favBtn" onclick="toggleFav()">
-    <i class="fa-regular fa-bookmark"></i> Save
-  </button>`;
 
 const mediaItems = [];
 (l.photos||[l.img]).forEach((src,i) => mediaItems.push({type:'image',src,label:`Photo ${i+1}`}));
@@ -161,6 +158,7 @@ const comments = [
   {user:'u5',text:'Visited solo on a Tuesday. Quiet, attentive service. Chairs are genuinely comfortable.',date:'June 4, 2026'},
 ];
 
+function renderLoungePage() {
 document.getElementById('pageBody').innerHTML = `
   <!-- 1. HEADER -->
   <div class="lounge-header">
@@ -248,12 +246,25 @@ document.getElementById('pageBody').innerHTML = `
       <a href="/portal/lounges.html" class="btn btn-ghost" style="width:100%;justify-content:center"><i class="fa-solid fa-arrow-left"></i> All Lounges</a>
     </div>
   </div>`;
+}
 
 function toggleFav() {
   isSaved=!isSaved;
   showToast(isSaved?`${l.name} saved!`:'Removed from favorites');
   document.querySelectorAll('.fav-btn').forEach(b=>{b.innerHTML=`<i class="fa-${isSaved?'solid':'regular'} fa-bookmark"></i> ${isSaved?'Saved':'Save to Favorites'}`;b.classList.toggle('saved',isSaved);});
 }
+
+async function bootPortalPage() {
+  user = await GLC_AUTH.guard();
+  if (!user) return;
+  renderPortalNav('lounges');
+  document.getElementById('topbarActions').innerHTML = `
+    <button class="btn btn-ghost btn-sm fav-btn" id="favBtn" onclick="toggleFav()">
+      <i class="fa-regular fa-bookmark"></i> Save
+    </button>`;
+  renderLoungePage();
+}
+bootPortalPage();
 </script>
 </body>
 </html>

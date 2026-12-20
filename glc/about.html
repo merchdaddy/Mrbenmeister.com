@@ -58,16 +58,21 @@
       <h2 style="margin-bottom:.5rem">What We Believe</h2>
       <div class="gold-rule center" style="margin-bottom:2.5rem"></div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;text-align:left">
-        ${[
-          ['fa-fire','Craft Over Convenience','We will never sacrifice quality for accessibility. Every cigar, every event, every lounge is chosen with uncompromising standards.'],
-          ['fa-eye-slash','Privacy by Design','Member identities, activities, and conversations are never shared publicly. Discretion is not a feature — it is the foundation.'],
-          ['fa-users','Curated Community','We do not grow for growth\'s sake. We grow for quality. Every member adds something irreplaceable to the circle.'],
-        ].map(([icon,title,text])=>`
         <div style="padding:1.5rem;background:var(--s2);border:1px solid var(--border);border-radius:var(--radius)">
-          <i class="fa-solid ${icon}" style="color:var(--gold-d);font-size:1.3rem;margin-bottom:1rem;display:block"></i>
-          <h3 style="font-size:.9rem;margin-bottom:.6rem">${title}</h3>
-          <p style="font-size:.85rem;margin:0;color:var(--muted)">${text}</p>
-        </div>`).join('')}
+          <i class="fa-solid fa-fire" style="color:var(--gold-d);font-size:1.3rem;margin-bottom:1rem;display:block"></i>
+          <h3 style="font-size:.9rem;margin-bottom:.6rem">Craft Over Convenience</h3>
+          <p style="font-size:.85rem;margin:0;color:var(--muted)">We will never sacrifice quality for accessibility. Every cigar, every event, every lounge is chosen with uncompromising standards.</p>
+        </div>
+        <div style="padding:1.5rem;background:var(--s2);border:1px solid var(--border);border-radius:var(--radius)">
+          <i class="fa-solid fa-eye-slash" style="color:var(--gold-d);font-size:1.3rem;margin-bottom:1rem;display:block"></i>
+          <h3 style="font-size:.9rem;margin-bottom:.6rem">Privacy by Design</h3>
+          <p style="font-size:.85rem;margin:0;color:var(--muted)">Member identities, activities, and conversations are never shared publicly. Discretion is not a feature — it is the foundation.</p>
+        </div>
+        <div style="padding:1.5rem;background:var(--s2);border:1px solid var(--border);border-radius:var(--radius)">
+          <i class="fa-solid fa-users" style="color:var(--gold-d);font-size:1.3rem;margin-bottom:1rem;display:block"></i>
+          <h3 style="font-size:.9rem;margin-bottom:.6rem">Curated Community</h3>
+          <p style="font-size:.85rem;margin:0;color:var(--muted)">We do not grow for growth's sake. We grow for quality. Every member adds something irreplaceable to the circle.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -79,17 +84,24 @@
       <h2 style="text-align:center;margin-bottom:.5rem">Levels of Access</h2>
       <div class="gold-rule center" style="margin-bottom:2.5rem"></div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-width:800px;margin:0 auto">
-        ${[
-          ['I','Reserve','Entry into the circle. Quarterly events, lounge directory access, member chat.'],
-          ['II','Gold Label','The full experience. Monthly events, priority seating, private receptions. All features unlocked.'],
-          ['III','Founding','Original inner circle. Lifetime standing, advisory access. No longer available.'],
-        ].map(([num,name,desc],i)=>`
-        <div style="background:${i===1?'var(--s3)':'var(--s2)'};padding:2.5rem 1.8rem;text-align:center;${i===1?'border:1px solid var(--gold-d)':''}">
-          <div style="font-family:var(--fh);font-size:.58rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold-d);margin-bottom:.5rem">Tier ${num}</div>
-          <h3 style="font-size:1rem;color:${i===1?'var(--gold)':'var(--cream)'};margin-bottom:.8rem">${name}</h3>
+        <div style="background:var(--s2);padding:2.5rem 1.8rem;text-align:center">
+          <div style="font-family:var(--fh);font-size:.58rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold-d);margin-bottom:.5rem">Tier I</div>
+          <h3 style="font-size:1rem;color:var(--cream);margin-bottom:.8rem">Reserve</h3>
           <div style="width:30px;height:1px;background:var(--gold-d);margin:0 auto .8rem"></div>
-          <p style="font-size:.85rem;color:var(--muted);line-height:1.7;margin:0">${desc}</p>
-        </div>`).join('')}
+          <p style="font-size:.85rem;color:var(--muted);line-height:1.7;margin:0">Entry into the circle. Quarterly events, lounge directory access, member chat.</p>
+        </div>
+        <div style="background:var(--s3);padding:2.5rem 1.8rem;text-align:center;border:1px solid var(--gold-d)">
+          <div style="font-family:var(--fh);font-size:.58rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold-d);margin-bottom:.5rem">Tier II</div>
+          <h3 style="font-size:1rem;color:var(--gold);margin-bottom:.8rem">Gold Label</h3>
+          <div style="width:30px;height:1px;background:var(--gold-d);margin:0 auto .8rem"></div>
+          <p style="font-size:.85rem;color:var(--muted);line-height:1.7;margin:0">The full experience. Monthly events, priority seating, private receptions. All features unlocked.</p>
+        </div>
+        <div style="background:var(--s2);padding:2.5rem 1.8rem;text-align:center">
+          <div style="font-family:var(--fh);font-size:.58rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold-d);margin-bottom:.5rem">Tier III</div>
+          <h3 style="font-size:1rem;color:var(--cream);margin-bottom:.8rem">Founding</h3>
+          <div style="width:30px;height:1px;background:var(--gold-d);margin:0 auto .8rem"></div>
+          <p style="font-size:.85rem;color:var(--muted);line-height:1.7;margin:0">Original inner circle. Lifetime standing, advisory access. No longer available.</p>
+        </div>
       </div>
       <p style="text-align:center;font-style:italic;color:var(--dim);font-size:.85rem;margin-top:1.5rem">Pricing and details are shared privately upon application review.</p>
     </div>
@@ -178,20 +190,16 @@ async function handleApply(e) {
     submitted_at: new Date().toISOString()
   };
 
-  console.log('[GLC Apply] Submitting application:', { email: payload.email, status: payload.status });
-
-  const { data, error } = await _sb.from('applications').insert([payload]).select();
+  const { error } = await _sb.from('applications').insert([payload]);
 
   if (error) {
-    console.error('[GLC Apply] Insert failed:', error.message, error.code, error.details);
-    errEl.textContent = 'Submission failed: ' + error.message + '. Please try again or contact us directly.';
+    errEl.textContent = 'Submission failed. Please try again or contact us directly.';
     errEl.style.display = 'block';
     btn.disabled    = false;
     btn.textContent = 'Submit Application';
     return;
   }
 
-  console.log('[GLC Apply] Insert succeeded. Record ID:', data?.[0]?.id, 'Status:', data?.[0]?.status);
   document.getElementById('applyForm').style.display  = 'none';
   document.getElementById('applySuccess').style.display = 'block';
 }

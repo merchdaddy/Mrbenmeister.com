@@ -32,12 +32,19 @@
     <div class="page-body" id="pageBody"></div>
   </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js"></script>
 <script src="/js/data.js"></script>
 <script src="/js/auth.js"></script>
 <script src="/js/nav.js"></script>
 <script>
-const user = GLC_AUTH.guard(); if(!user) throw '';
-renderPortalNav('calendar');
+let user = null;
+async function bootPortalPage() {
+  user = await GLC_AUTH.guard();
+  if (!user) return;
+  renderPortalNav('calendar');
+  render();
+}
 
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAYS_S=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -109,7 +116,7 @@ function render(){
 function nav(d){if(viewMode==='month')currentDate.setMonth(currentDate.getMonth()+d);render();}
 function goToday(){currentDate=new Date();render();}
 function setView(v){viewMode=v;render();}
-render();
+bootPortalPage();
 </script>
 </body>
 </html>

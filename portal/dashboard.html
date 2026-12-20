@@ -51,13 +51,19 @@
     <div class="page-body" id="pageBody"></div>
   </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js"></script>
 <script src="/js/data.js"></script>
 <script src="/js/auth.js"></script>
 <script src="/js/nav.js"></script>
 <script>
-const user = GLC_AUTH.guard();
-if (!user) throw new Error('redirect');
-renderPortalNav('dashboard');
+let user = null;
+async function bootPortalPage() {
+  user = await GLC_AUTH.guard();
+  if (!user) return;
+  renderPortalNav('dashboard');
+  render();
+}
 
 const upcoming = GLC.upcomingEvents();
 const featuredEvent = GLC.getEventById(GLC.featuredEventId);
@@ -272,7 +278,7 @@ function render() {
 }
 
 function doRsvp(id, status) { handleRsvp(id, status); render(); }
-render();
+bootPortalPage();
 </script>
 </body>
 </html>

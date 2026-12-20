@@ -517,6 +517,8 @@ const GLC = {
       photos: [
         '/images/James J Fox London/james-j-fox-front.jpg',
         '/images/James J Fox London/james-j-fox-shop.jpg',
+        '/images/James J Fox London/james-j-fox-lounge.jpg',
+        '/images/James J Fox London/james-j-fox-humidor.jpg',
         '/images/James J Fox London/james-j-fox-churchills-chair.jpg',
         '/images/James J Fox London/james-j-fox-lounge-1.jpg',
         '/images/James J Fox London/james-j-fox-lounge-2.jpg',

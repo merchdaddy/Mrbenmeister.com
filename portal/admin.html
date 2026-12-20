@@ -144,7 +144,8 @@
           <div class="form-group"><label>Location</label><input type="text" id="evLoc" placeholder="Venue, City" /></div>
         </div>
         <div class="form-group"><label>Description (optional)</label><textarea id="evDesc" placeholder="Details for members…"></textarea></div>
-        <button class="btn-add" onclick="addEvent()">Add Event</button>
+        <input type="hidden" id="evEditId" />
+        <button class="btn-add" id="evSaveBtn" onclick="saveEvent()">Add Event</button>
       </div>
       <div class="sec-label">Upcoming Events</div>
       <div id="adminEvList"><div class="empty">No events yet.</div></div>
@@ -176,82 +177,48 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../supabase-config.js"></script>
-<script src="../supabase-admin-config.js"></script>
+<script src="/js/data.js"></script>
 <script>
   const { createClient } = supabase;
-  // Auth-only client using anon key — for session check and logout only.
   const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let _adminEvents = [];
 
-  // ── ADMIN REST HELPERS ────────────────────────────────────────────────────
-  // The Supabase JS SDK now hard-blocks the sb_secret_* key format in the
-  // browser. We bypass the SDK entirely and call the REST API directly with
-  // fetch(), exactly as curl does. This works because the block is in the
-  // SDK client code, not in Supabase's server.
-  const _adminHeaders = {
-    'apikey':        SUPABASE_SERVICE_ROLE_KEY,
-    'Authorization': 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY,
-    'Content-Type':  'application/json'
-  };
-
-  async function adminGet(table, qs = '') {
-    const r = await fetch(SUPABASE_URL + '/rest/v1/' + table + '?' + qs, { headers: _adminHeaders });
-    const body = await r.json();
-    if (!r.ok) return { data: null, error: body };
-    return { data: body, error: null };
+  function isAdminUser(user) {
+    return user?.app_metadata?.role === 'admin';
   }
 
-  async function adminPatch(table, match, updates) {
-    const qs = Object.entries(match).map(([k,v]) => k + '=eq.' + encodeURIComponent(v)).join('&');
-    const r = await fetch(SUPABASE_URL + '/rest/v1/' + table + '?' + qs, {
-      method: 'PATCH',
-      headers: { ..._adminHeaders, 'Prefer': 'return=minimal' },
-      body: JSON.stringify(updates)
-    });
-    if (!r.ok) { const b = await r.json().catch(()=>({})); return { error: b }; }
-    return { error: null };
+  async function requireAdminSession() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      window.location.replace('/portal/login.html');
+      return null;
+    }
+    const { data: { user }, error } = await sb.auth.getUser();
+    if (error || !user || !isAdminUser(user)) {
+      window.location.replace('/portal/login.html');
+      return null;
+    }
+    return user;
   }
 
-  async function adminPost(table, body, prefer = 'return=minimal') {
-    const r = await fetch(SUPABASE_URL + '/rest/v1/' + table, {
-      method: 'POST',
-      headers: { ..._adminHeaders, 'Prefer': prefer },
-      body: JSON.stringify(body)
-    });
-    if (!r.ok) { const b = await r.json().catch(()=>({})); return { data: null, error: b }; }
-    const data = prefer.includes('representation') ? await r.json() : null;
-    return { data, error: null };
-  }
-
-  async function adminDelete(table, match) {
-    const qs = Object.entries(match).map(([k,v]) => k + '=eq.' + encodeURIComponent(v)).join('&');
-    const r = await fetch(SUPABASE_URL + '/rest/v1/' + table + '?' + qs, {
-      method: 'DELETE',
-      headers: { ..._adminHeaders, 'Prefer': 'return=minimal' }
-    });
-    if (!r.ok) { const b = await r.json().catch(()=>({})); return { error: b }; }
-    return { error: null };
-  }
-
-  // ── AUTH GUARD ────────────────────────────────────────────────────────────
-  sb.auth.getSession().then(({ data: { session } }) => {
-    if (!session) { window.location.href = 'login.html'; return; }
-    if (session.user.email !== GLC_ADMIN_EMAIL) { window.location.href = 'dashboard.html'; return; }
+  requireAdminSession().then(user => {
+    if (!user) return;
     loadApplications();
     loadAdminEvents();
     loadMembers();
+    loadReviews();
   });
 
-  // ── APPLICATIONS ──────────────────────────────────────────────────────────
   async function loadApplications() {
-    const { data, error } = await adminGet('applications', 'select=*&order=submitted_at.desc');
+    const { data, error } = await sb.from('applications').select('*').order('submitted_at', { ascending: false });
     if (error) {
-      const msg = error.message || JSON.stringify(error);
-      document.getElementById('pendingList').innerHTML = '<div class="empty" style="color:#e09090">Error loading applications: ' + msg + '</div>';
+      document.getElementById('pendingList').innerHTML = '<div class="empty" style="color:#e09090">Error loading applications: ' + esc(error.message) + '</div>';
       document.getElementById('allList').innerHTML = '';
       return;
     }
 
-    const pending = (data || []).filter(d => d.status === 'pending');
+    const rows = data || [];
+    const pending = rows.filter(d => d.status === 'pending');
     const badge   = document.getElementById('pendingBadge');
     badge.style.display = pending.length ? 'inline-block' : 'none';
     badge.textContent   = pending.length;
@@ -259,7 +226,7 @@
     document.getElementById('pendingList').innerHTML =
       pending.length ? pending.map(renderApp).join('') : '<div class="empty">No pending applications.</div>';
     document.getElementById('allList').innerHTML =
-      data.length ? data.map(renderApp).join('') : '<div class="empty">No applications yet.</div>';
+      rows.length ? rows.map(renderApp).join('') : '<div class="empty">No applications yet.</div>';
   }
 
   function renderApp(d) {
@@ -280,28 +247,32 @@
         </div>
         <div class="app-actions">
           ${d.status === 'pending' ? `
-            <button class="btn-app btn-approve" onclick="approveApp('${d.id}','${esc(d.email)}','${esc(d.first_name)}','${esc(d.last_name)}')">✓ Approve</button>
+            <button class="btn-app btn-approve" onclick="approveApp('${d.id}')">✓ Approve</button>
             <button class="btn-app btn-reject"  onclick="rejectApp('${d.id}')">✕ Decline</button>
           ` : `<span style="font-family:'Cinzel',serif;font-size:.55rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase">${d.status}</span>`}
         </div>
       </div>`;
   }
 
-  async function approveApp(id, email, firstName, lastName) {
+  async function approveApp(id) {
     const btn = document.querySelector(`#ac-${id} .btn-approve`);
     if (btn) { btn.disabled = true; btn.textContent = 'Approving…'; }
 
     try {
-      // Mark application approved
-      const { error: appErr } = await adminPatch('applications', { id }, { status: 'approved' });
-      if (appErr) throw new Error(appErr.message || JSON.stringify(appErr));
-
-      // Upsert profile record
-      await adminPost('profiles', { email, first_name: firstName, last_name: lastName, approved: true },
-        'return=minimal,resolution=merge-duplicates');
-
-      showToast('Approved. To send an invite email, use the Supabase dashboard.');
+      const { data, error } = await sb.functions.invoke('admin-approve-application', {
+        body: { application_id: id }
+      });
+      const payload = data || {};
+      if (error || payload.ok === false) {
+        throw new Error(payload.error || error?.message || 'Approval failed');
+      }
+      if (payload.invited) {
+        showToast('Approved. Invite email sent and member profile created.');
+      } else {
+        showToast('Approved. Existing account linked and member profile created.');
+      }
       loadApplications();
+      loadMembers();
     } catch (err) {
       showToast('Error: ' + (err.message || 'Something went wrong'));
       if (btn) { btn.disabled = false; btn.textContent = '✓ Approve'; }
@@ -310,20 +281,33 @@
 
   async function rejectApp(id) {
     if (!confirm('Decline this application?')) return;
-    const { error } = await adminPatch('applications', { id }, { status: 'rejected' });
-    if (error) { showToast('Error: ' + (error.message || JSON.stringify(error))); return; }
+    const { error } = await sb.from('applications').update({ status: 'rejected' }).eq('id', id);
+    if (error) { showToast('Error: ' + error.message); return; }
     showToast('Application declined.');
     loadApplications();
   }
 
-  // ── EVENTS ────────────────────────────────────────────────────────────────
+  function toLocalInputValue(iso) {
+    const d = new Date(iso);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function resetEventForm() {
+    ['evTitle','evDate','evLoc','evDesc','evEditId'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('evType').selectedIndex = 0;
+    document.getElementById('evSaveBtn').textContent = 'Add Event';
+  }
+
   async function loadAdminEvents() {
-    const { data } = await adminGet('events', 'select=*&order=event_date');
+    const { data, error } = await sb.from('events').select('*').order('event_date');
     const el = document.getElementById('adminEvList');
-    if (!data?.length) { el.innerHTML = '<div class="empty">No events yet.</div>'; return; }
+    if (error) { el.innerHTML = '<div class="empty" style="color:#e09090">Error loading events: ' + esc(error.message) + '</div>'; return; }
+    _adminEvents = data || [];
+    if (!_adminEvents.length) { el.innerHTML = '<div class="empty">No events yet.</div>'; return; }
 
     el.innerHTML = '';
-    data.forEach(ev => {
+    _adminEvents.forEach(ev => {
       const d = new Date(ev.event_date);
       const dateStr = d.toLocaleDateString('en-US', { weekday:'short', month:'long', day:'numeric', year:'numeric' })
         + ' · ' + d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
@@ -334,57 +318,78 @@
           <div class="ev-row-title">${esc(ev.title)}</div>
           <div class="ev-row-date">${dateStr} — ${esc(ev.location||'Location TBA')}</div>
         </div>
-        <button class="btn-del" onclick="deleteEvent('${ev.id}')">Delete</button>`;
+        <div style="display:flex;gap:.4rem">
+          <button class="btn-del" onclick="editEvent('${ev.id}')">Edit</button>
+          <button class="btn-del" onclick="deleteEvent('${ev.id}')">Delete</button>
+        </div>`;
       el.appendChild(row);
     });
   }
 
-  async function addEvent() {
+  function editEvent(id) {
+    const ev = _adminEvents.find(x => x.id === id);
+    if (!ev) return;
+    document.getElementById('evEditId').value = ev.id;
+    document.getElementById('evTitle').value = ev.title || '';
+    document.getElementById('evDate').value = ev.event_date ? toLocalInputValue(ev.event_date) : '';
+    document.getElementById('evLoc').value = ev.location || '';
+    document.getElementById('evDesc').value = ev.description || '';
+    document.getElementById('evType').value = ev.type || 'Members Only';
+    document.getElementById('evSaveBtn').textContent = 'Save Event';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function saveEvent() {
     const title = document.getElementById('evTitle').value.trim();
     const date  = document.getElementById('evDate').value;
     if (!title || !date) { showToast('Title and date required.'); return; }
 
-    const { error } = await adminPost('events', {
+    const payload = {
       title,
       event_date:  new Date(date).toISOString(),
       location:    document.getElementById('evLoc').value.trim(),
       description: document.getElementById('evDesc').value.trim(),
       type:        document.getElementById('evType').value
-    });
-
-    if (error) { showToast('Error: ' + (error.message || JSON.stringify(error))); return; }
-    ['evTitle','evDate','evLoc','evDesc'].forEach(id => document.getElementById(id).value = '');
-    showToast('Event added.');
+    };
+    const editId = document.getElementById('evEditId').value;
+    const query = editId
+      ? sb.from('events').update(payload).eq('id', editId)
+      : sb.from('events').insert([payload]);
+    const { error } = await query;
+    if (error) { showToast('Error: ' + error.message); return; }
+    resetEventForm();
+    showToast(editId ? 'Event updated.' : 'Event added.');
     loadAdminEvents();
   }
 
   async function deleteEvent(id) {
     if (!confirm('Delete this event?')) return;
-    await adminDelete('events', { id });
+    const { error } = await sb.from('events').delete().eq('id', id);
+    if (error) { showToast('Error: ' + error.message); return; }
     showToast('Event deleted.');
     loadAdminEvents();
   }
 
-  // ── MEMBERS ───────────────────────────────────────────────────────────────
   async function loadMembers() {
-    const { data } = await adminGet('profiles', 'select=*&approved=eq.true&order=joined_at.desc');
+    const { data, error } = await sb.from('profiles').select('*').eq('approved', true).order('joined_at', { ascending: false });
     const el = document.getElementById('membersList');
+    if (error) { el.innerHTML = '<div class="empty" style="color:#e09090">Error loading members: ' + esc(error.message) + '</div>'; return; }
     if (!data?.length) { el.innerHTML = '<div class="empty">No approved members yet.</div>'; return; }
 
     el.innerHTML = '';
     data.forEach(m => {
+      const name = m.display_name || [m.first_name, m.last_name].filter(Boolean).join(' ') || 'Member';
       const row = document.createElement('div');
       row.className = 'member-row';
       row.innerHTML = `
         <div>
-          <div class="member-name">${esc(m.first_name)} ${esc(m.last_name)}</div>
+          <div class="member-name">${esc(name)}</div>
           <div class="member-email">${esc(m.email)}</div>
         </div>`;
       el.appendChild(row);
     });
   }
 
-  // ── HELPERS ───────────────────────────────────────────────────────────────
   function switchView(v, el) {
     document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
@@ -394,29 +399,22 @@
     if (v === 'reviews') loadReviews();
   }
 
-  // ── REVIEWS ───────────────────────────────────────────────────────────────
   let _allReviews = [], _rvFilter = 'all';
 
   async function loadReviews() {
     const el = document.getElementById('reviewsAdminList');
     el.innerHTML = '<div class="empty">Loading reviews…</div>';
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/member_reviews?select=*&order=created_at.desc`, {
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': 'Bearer ' + (sb._session?.access_token || SUPABASE_ANON_KEY),
-          'Content-Type': 'application/json'
-        }
-      });
-      _allReviews = await res.json();
-      const pending = _allReviews.filter(r => r.status === 'pending').length;
-      const badge = document.getElementById('pendingReviewBadge');
-      badge.textContent = pending;
-      badge.style.display = pending ? '' : 'none';
-      renderReviews();
-    } catch(e) {
-      el.innerHTML = `<div class="empty">Error loading reviews: ${esc(e.message)}</div>`;
+    const { data, error } = await sb.from('member_reviews').select('*').order('created_at', { ascending: false });
+    if (error) {
+      el.innerHTML = `<div class="empty">Error loading reviews: ${esc(error.message)}</div>`;
+      return;
     }
+    _allReviews = data || [];
+    const pending = _allReviews.filter(r => r.status === 'pending').length;
+    const badge = document.getElementById('pendingReviewBadge');
+    badge.textContent = pending;
+    badge.style.display = pending ? '' : 'none';
+    renderReviews();
   }
 
   function filterReviews(status) {
@@ -456,45 +454,45 @@
         <div style="display:flex;flex-direction:column;gap:.4rem;flex-shrink:0">
           ${r.status !== 'published' ? `<button class="btn-app btn-approve" onclick="moderateReview('${r.id}','published')">Publish</button>` : ''}
           ${r.status !== 'rejected'  ? `<button class="btn-app btn-reject"  onclick="moderateReview('${r.id}','rejected')">Reject</button>` : ''}
+          <button class="btn-app" style="background:var(--panel);border:1px solid var(--border);color:var(--muted)" onclick="deleteReview('${r.id}')">Delete</button>
         </div>
       </div>`;
     }).join('');
   }
 
   async function moderateReview(id, status) {
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/member_reviews?id=eq.${id}`, {
-        method: 'PATCH',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': 'Bearer ' + (sb._session?.access_token || SUPABASE_ANON_KEY),
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify({ status })
-      });
-      if (!res.ok) throw new Error(await res.text());
-      const r = _allReviews.find(x => x.id === id);
-      if (r) r.status = status;
-      const pending = _allReviews.filter(r => r.status === 'pending').length;
-      const badge = document.getElementById('pendingReviewBadge');
-      badge.textContent = pending;
-      badge.style.display = pending ? '' : 'none';
-      renderReviews();
-      showToast(`Review ${status}.`);
-    } catch(e) {
-      showToast('Error: ' + e.message);
-    }
+    const { error } = await sb.from('member_reviews').update({ status }).eq('id', id);
+    if (error) { showToast('Error: ' + error.message); return; }
+    const r = _allReviews.find(x => x.id === id);
+    if (r) r.status = status;
+    const pending = _allReviews.filter(r => r.status === 'pending').length;
+    const badge = document.getElementById('pendingReviewBadge');
+    badge.textContent = pending;
+    badge.style.display = pending ? '' : 'none';
+    renderReviews();
+    showToast(`Review ${status}.`);
   }
 
-  function logout() { sessionStorage.removeItem('glc_session'); sb.auth.signOut().then(() => window.location.replace('/portal/login.html')); }
+  async function deleteReview(id) {
+    if (!confirm('Delete this review?')) return;
+    const { error } = await sb.from('member_reviews').delete().eq('id', id);
+    if (error) { showToast('Error: ' + error.message); return; }
+    _allReviews = _allReviews.filter(r => r.id !== id);
+    renderReviews();
+    showToast('Review deleted.');
+  }
+
+  function logout() {
+    sessionStorage.removeItem('glc_session');
+    sb.auth.signOut().then(() => window.location.replace('/portal/login.html'));
+  }
 
   let toastT;
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
     clearTimeout(toastT);
-    toastT = setTimeout(() => t.classList.remove('show'), 3500);
+    toastT = setTimeout(() => t.classList.remove('show'), 4200);
   }
 
   function esc(s) {

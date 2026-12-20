@@ -1,4 +1,31 @@
 {
+  "redirects": [
+    {
+      "source": "/gold-label-club.html",
+      "destination": "/glc/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "/portal/dashboard.html",
+      "permanent": true
+    },
+    {
+      "source": "/app/",
+      "destination": "/portal/dashboard.html",
+      "permanent": true
+    },
+    {
+      "source": "/app/dashboard.html",
+      "destination": "/portal/dashboard.html",
+      "permanent": true
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/portal/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/recommendations/((?!index\\.html|detail\\.html)[^.]*)",

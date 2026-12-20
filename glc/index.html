@@ -584,6 +584,7 @@
 
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/map-tiles.js"></script>
 <script src="/js/data.js"></script>
 <script src="/js/auth.js"></script>
 <script src="/js/nav.js"></script>
@@ -600,10 +601,7 @@ const map = L.map('heroMap', {
 
 L.control.zoom({ position: 'topright' }).addTo(map);
 
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '© OpenStreetMap contributors © CARTO',
-  maxZoom: 19
-}).addTo(map);
+addDarkBasemap(map);
 
 function makeIcon(featured) {
   const c = featured ? '#7ecca0' : '#c9a84c';

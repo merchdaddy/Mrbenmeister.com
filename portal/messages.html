@@ -70,13 +70,19 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js"></script>
 <script src="/js/data.js"></script>
 <script src="/js/auth.js"></script>
 <script src="/js/nav.js"></script>
 <script>
-const user = GLC_AUTH.guard();
-if (!user) throw '';
-renderPortalNav('messages');
+let user = null;
+async function bootPortalPage() {
+  user = await GLC_AUTH.guard();
+  if (!user) return;
+  renderPortalNav('messages');
+  renderConvList();
+}
 
 // Sample conversations
 const conversations = [
@@ -217,7 +223,7 @@ function startConversation() {
   showToast('Message sent!');
 }
 
-renderConvList();
+bootPortalPage();
 </script>
 </body>
 </html>

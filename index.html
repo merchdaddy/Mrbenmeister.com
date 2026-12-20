@@ -716,7 +716,7 @@
       <p class="glc-eyebrow">By Invitation</p>
       <h2>Gold Label Club</h2>
       <p>A private world of live events, rare cigars, and curated company. Not everyone gets in.</p>
-      <a href="gold-label-club.html" class="btn-gold">Enter the Club</a>
+      <a href="/glc/index.html" class="btn-gold">Enter the Club</a>
     </div>
   </section>
 
@@ -760,10 +760,11 @@
 
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/map-tiles.js"></script>
 <script src="/js/recommendations-data.js"></script>
 <script>
   const homeMap = L.map('homeMap', { zoomControl: false, attributionControl: false, scrollWheelZoom: false }).setView([25, 10], 2);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(homeMap);
+  addDarkBasemap(homeMap, { attribution: false });
   L.control.zoom({ position: 'bottomright' }).addTo(homeMap);
 
   const CAT_COLORS = { food:'#e07430', nightlife:'#7c3aed', activity:'#2a8de8', shopping:'#27a05a', landmark:'#c9a000', stay:'#0891b2' };

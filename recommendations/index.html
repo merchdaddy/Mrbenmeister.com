@@ -386,6 +386,7 @@
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/map-tiles.js"></script>
 <script src="/js/recommendations-data.js"></script>
 <script>
 // ── SLUG HELPERS ──────────────────────────────────────────────────────────────
@@ -469,7 +470,7 @@ if (resolved) {
 
 // ── MAP ───────────────────────────────────────────────────────────────────────
 const map = L.map('recMap', { zoomControl: false, attributionControl: false }).setView([25, 10], 2);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
+addDarkBasemap(map, { attribution: false });
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 
 function pinSvg(color) {

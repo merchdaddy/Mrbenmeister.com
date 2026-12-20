@@ -68,54 +68,35 @@
   const { createClient } = supabase;
   const _sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // Which portal page should this email land on?
-  function destFor(email) {
-    return email === GLC_ADMIN_EMAIL ? '/portal/admin.html' : '/portal/dashboard.html';
+  function destFor(sbUser) {
+    return sbUser?.app_metadata?.role === 'admin' ? '/portal/admin.html' : '/portal/dashboard.html';
   }
 
-  // Build the sessionStorage user record that GLC_AUTH-based portal pages
-  // (dashboard, calendar, events, etc.) expect. This bridges the two auth
-  // systems without requiring every page to load Supabase directly.
-  function buildBridgeUser(sbUser) {
+  function cacheBridge(sbUser) {
     const m    = sbUser.user_metadata || {};
     const name = [(m.first_name || ''), (m.last_name || '')].join(' ').trim() || sbUser.email;
-    return {
+    sessionStorage.setItem('glc_session', JSON.stringify({
       id:          sbUser.id,
       email:       sbUser.email,
-      role:        sbUser.email === GLC_ADMIN_EMAIL ? 'admin' : 'member',
+      role:        sbUser.app_metadata?.role === 'admin' ? 'admin' : 'member',
       firstName:   m.first_name || sbUser.email.split('@')[0],
       name,
       avatar:      'https://ui-avatars.com/api/?name=' + encodeURIComponent(name) + '&background=1a1714&color=c9a84c&bold=true',
-      memberSince: 'January 2024'
-    };
+      memberSince: 'Member'
+    }));
   }
 
-  // Hide the login panel until the async Supabase check resolves so the
-  // user never sees a flash of the form before an immediate redirect.
   const panel = document.getElementById('loginPanel');
   panel.style.visibility = 'hidden';
 
-  _sb.auth.getSession().then(function ({ data: { session } }) {
-    if (!session) {
-      // No Supabase session — show the form normally.
+  _sb.auth.getUser().then(function ({ data: { user } }) {
+    if (!user) {
+      sessionStorage.removeItem('glc_session');
       panel.style.visibility = '';
       return;
     }
-
-    // A Supabase session exists. Only redirect if the matching
-    // sessionStorage record also exists. If it is absent it means the
-    // user explicitly signed out via a GLC_AUTH portal page, which only
-    // clears sessionStorage. In that case, sign them out of Supabase too
-    // so the two systems stay in sync, then show the form.
-    if (!sessionStorage.getItem('glc_session')) {
-      _sb.auth.signOut().then(function () {
-        panel.style.visibility = '';
-      });
-      return;
-    }
-
-    // Both sessions agree the user is logged in — redirect exactly once.
-    window.location.replace(destFor(session.user.email));
+    cacheBridge(user);
+    window.location.replace(destFor(user));
   });
 
   // Make showPanel available to the inline onclick handlers in the HTML.
@@ -140,16 +121,23 @@
       return;
     }
 
-    // Write the sessionStorage bridge so GLC_AUTH-based portal pages can
-    // read the current user without needing Supabase loaded on every page.
-    sessionStorage.setItem('glc_session', JSON.stringify(buildBridgeUser(data.session.user)));
+    cacheBridge(data.session.user);
 
     document.activeElement?.blur();
-    window.location.replace(destFor(data.session.user.email));
+    window.location.replace(destFor(data.session.user));
   });
 
-  document.getElementById('resetForm').addEventListener('submit', function (e) {
+  document.getElementById('resetForm').addEventListener('submit', async function (e) {
     e.preventDefault();
+    const email = document.getElementById('resetEmail').value.trim();
+    document.getElementById('resetError').textContent = '';
+    const { error } = await _sb.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/portal/login.html'
+    });
+    if (error) {
+      document.getElementById('resetError').textContent = error.message;
+      return;
+    }
     document.getElementById('resetSuccess').style.display = 'block';
   });
 }());

@@ -533,6 +533,32 @@ const GLC = {
       isFeatured: false,
       visitedDate: 'October 2026'
     },
+    {
+      id: 'l23',
+      name: 'Davidoff of London',
+      city: 'London', country: 'UK', state: '',
+      address: '35 St James\'s Street, London SW1A 1HD, UK',
+      phone: '+44 20 7930 3079',
+      website: 'https://www.davidofflondon.com/',
+      googleBusiness: 'https://www.google.com/maps/search/?api=1&query=Davidoff+of+London%2C+35+St+James%27s+Street%2C+London+SW1A+1HD',
+      lat: 51.5072909, lng: -0.1397486,
+      img: '/images/Davidoff of London/davidoff-london-front.jpg',
+      photos: [
+        '/images/Davidoff of London/davidoff-london-front.jpg',
+        '/images/Davidoff of London/davidoff-london-shop.jpg',
+      ],
+      video: '/videos/davidoff-london-tour.mp4',
+      review: 'Davidoff of London is a classy St. James\'s Street storefront and humidor, but there is no lounge, no patio, and you are not allowed to smoke here anymore. Staff is friendly and the selection is rather limited — if you want authentic London class and an actual place to sit and smoke, walk down the street to James J. Fox.',
+      reviewHtml: `<p>Davidoff of London is a storefront and humidor on St. James's Street, and that is the whole visit. There is no lounge, no patio, and you are not allowed to smoke here anymore. You come in, look around, and leave.</p><p>The humidor selection is rather limited. Staff is friendly, though the whole place feels classy for no real reason — polished and expensive-looking without giving you anywhere to sit with a cigar.</p><p>If you want authentic London class, and an actual lounge to sit and smoke, walk right down St. James's Street to James J. Fox. That is the real deal.</p>`,
+      reviewPending: false,
+      ratings: { overall: 6.8, humidor: 6.0, chairs: 0, service: 7.5, drinks: 0, food: 0, ventilation: 0, parking: 0 },
+      features: { bar: false, outdoor: false, privateLounge: false, byo: false },
+      noiseLevel: 'Quiet — Retail shop only (no smoking)',
+      priceLevel: '$$$$',
+      bestFor: ['Quick Pick-Up', 'Retail Shop'],
+      isFeatured: false,
+      visitedDate: 'October 2026'
+    },
   ],
 
   announcements: [

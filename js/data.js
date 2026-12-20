@@ -504,6 +504,35 @@ const GLC = {
       isFeatured: false,
       visitedDate: 'July 2026'
     },
+    {
+      id: 'l22',
+      name: 'James J. Fox',
+      city: 'London', country: 'UK', state: '',
+      address: '19 St James\'s Street, London SW1A 1ES, UK',
+      phone: '+44 20 7930 3787',
+      website: 'https://www.jjfox.co.uk/',
+      googleBusiness: 'https://www.google.com/maps/search/?api=1&query=James+J.+Fox%2C+19+St+James%27s+Street%2C+London+SW1A+1ES',
+      lat: 51.5063665, lng: -0.1388242,
+      img: '/images/James J Fox London/james-j-fox-front.jpg',
+      photos: [
+        '/images/James J Fox London/james-j-fox-front.jpg',
+        '/images/James J Fox London/james-j-fox-shop.jpg',
+        '/images/James J Fox London/james-j-fox-churchills-chair.jpg',
+        '/images/James J Fox London/james-j-fox-lounge-1.jpg',
+        '/images/James J Fox London/james-j-fox-lounge-2.jpg',
+      ],
+      video: '/videos/james-j-fox-tour.mp4',
+      review: 'James J. Fox is a historic cigar merchant on St. James\'s Street, steps from Buckingham Palace, with a large Cuban selection and a refined sampling lounge. Knowledgeable, welcoming staff and comfortable leather chairs make it a standout — just know going in that prices run well above a typical US lounge.',
+      reviewHtml: `<p>James J. Fox sits on St. James's Street, just steps from Buckingham Palace, and the shop is steeped in cigar history — including Winston Churchill's leather armchair on display. It feels less like a modern retail stop and more like a destination built around the ritual of a proper smoke.</p><p>The humidor carries a large selection of Cuban cigars, and the sampling lounge is reserved for cigars purchased on site. There is no bar, patio, or private room, so the experience stays focused on the tobacco, the chairs, and the conversation.</p><p>Staff is very knowledgeable and extremely welcoming, which is why service scores a 9.5. The leather chairs are genuinely comfortable (9.0), and ventilation holds up well for a historic London shop (8.0). The atmosphere is refined and conversational, and you end up meeting very interesting people.</p><p>If you're used to US cigar lounges, know going in that James J. Fox is definitely quite pricey. For a solo smoke, a luxury experience, or a stop steeped in cigar history, it is still an easy recommendation.</p>`,
+      reviewPending: false,
+      ratings: { overall: 8.7, humidor: 8.2, chairs: 9.0, service: 9.5, drinks: 0, food: 0, ventilation: 8.0, parking: 0 },
+      features: { bar: false, outdoor: false, privateLounge: false, byo: false },
+      noiseLevel: 'Low — Refined & conversational',
+      priceLevel: '$$$$',
+      bestFor: ['Solo Smoke', 'Luxury Experience', 'Cigar History', 'Meeting People'],
+      isFeatured: false,
+      visitedDate: 'October 2026'
+    },
   ],
 
   announcements: [

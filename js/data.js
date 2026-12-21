@@ -297,7 +297,7 @@ const GLC = {
       review: 'Classic Cigars & Lounge is a downtown Tulsa gem with an impressive humidor, comfortable seating, a full bar, and a patio. One of the better all-around lounge experiences in Oklahoma.',
       reviewHtml: null,
       reviewPending: false,
-      ratings: { overall: 8.4, humidor: 9.3, chairs: 8.7, service: 8.4, drinks: 8.5, food: 0, ventilation: 8.5, parking: 7.2 },
+      ratings: { overall: 8.5, humidor: 9.3, chairs: 8.7, service: 8.9, drinks: 8.5, food: 0, ventilation: 8.5, parking: 7.2 },
       features: { bar: true, outdoor: true, privateLounge: false, byo: true },
       noiseLevel: 'Moderate',
       priceLevel: '$$$',
